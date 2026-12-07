@@ -1,0 +1,897 @@
+/*
+ * PrepWise AI — Design System
+ * Dark slate theme: #0B0F19 background · #111827 cards · #3B82F6 accent
+ * All components are prefixed .pw- to avoid Streamlit selector collisions.
+ */
+
+/* ===========================================================================
+   1. CSS VARIABLES
+   =========================================================================== */
+:root {
+  /* Surfaces */
+  --pw-bg:          #0B0F19;
+  --pw-surface:     #111827;
+  --pw-surface-2:   #1A2234;
+  --pw-border:      #1F2937;
+  --pw-border-muted:#2D3748;
+
+  /* Text */
+  --pw-text:        #F1F5F9;
+  --pw-text-muted:  #94A3B8;
+  --pw-text-dim:    #64748B;
+
+  /* Accents */
+  --pw-blue:        #3B82F6;
+  --pw-blue-hover:  #60A5FA;
+  --pw-blue-glow:   rgba(59, 130, 246, 0.15);
+  --pw-green:       #22C55E;
+  --pw-amber:       #F59E0B;
+  --pw-red:         #EF4444;
+
+  /* Misc */
+  --pw-radius:      10px;
+  --pw-radius-lg:   16px;
+  --pw-transition:  all 0.2s ease;
+  --pw-shadow:      0 4px 24px rgba(0, 0, 0, 0.4);
+  --pw-shadow-glow: 0 0 20px rgba(59, 130, 246, 0.12);
+}
+
+/* ===========================================================================
+   2. HIDE STREAMLIT CHROME
+   =========================================================================== */
+#MainMenu                              { visibility: hidden !important; }
+footer                                 { visibility: hidden !important; }
+header                                 { visibility: hidden !important; }
+[data-testid="stDecoration"]           { display: none !important; }
+
+/* ===========================================================================
+   3. GLOBAL RESET & BASE
+   =========================================================================== */
+.block-container {
+  padding-top: 1.5rem !important;
+  padding-bottom: 3rem !important;
+  max-width: 1100px;
+}
+
+html,
+body,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+  background-color: var(--pw-bg) !important;
+  color: var(--pw-text) !important;
+}
+
+a {
+  color: var(--pw-blue);
+  text-decoration: none;
+  transition: var(--pw-transition);
+}
+a:hover { color: var(--pw-blue-hover); text-decoration: underline; }
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--pw-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+}
+
+p, li { color: var(--pw-text-muted); line-height: 1.65; }
+
+/* ===========================================================================
+   4. SCROLLBAR
+   =========================================================================== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--pw-bg); }
+::-webkit-scrollbar-thumb { background: var(--pw-border-muted); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--pw-blue); }
+
+/* ===========================================================================
+   5. HEADER BANNER
+   =========================================================================== */
+.pw-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  background: linear-gradient(135deg, var(--pw-surface) 0%, var(--pw-surface-2) 100%);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-lg);
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--pw-shadow-glow);
+}
+.pw-header__logo {
+  font-size: 2.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(59,130,246,0.5));
+}
+.pw-header__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--pw-text) !important;
+  margin: 0;
+  background: linear-gradient(90deg, #fff 0%, var(--pw-blue-hover) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.pw-header__tagline {
+  font-size: 0.875rem;
+  color: var(--pw-text-muted) !important;
+  margin: 0.2rem 0 0;
+}
+
+/* ===========================================================================
+   6. GLASSMORPHIC CARDS
+   =========================================================================== */
+.pw-card {
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 0.875rem;
+  transition: var(--pw-transition);
+  position: relative;
+  overflow: hidden;
+}
+.pw-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(59,130,246,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+.pw-card:hover {
+  border-color: rgba(59, 130, 246, 0.35);
+  box-shadow: 0 0 0 1px rgba(59,130,246,0.15), var(--pw-shadow);
+  transform: translateY(-1px);
+}
+.pw-card--flat { transition: none; }
+.pw-card--flat:hover { transform: none; box-shadow: none; }
+
+.pw-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pw-text) !important;
+  margin: 0 0 0.4rem;
+}
+.pw-card__body {
+  font-size: 0.875rem;
+  color: var(--pw-text-muted) !important;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ===========================================================================
+   7. KPI METRIC TILES
+   =========================================================================== */
+.pw-metric {
+  background:
+    linear-gradient(160deg, rgba(59,130,246,0.055) 0%, rgba(59,130,246,0) 55%),
+    var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius);
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 7rem;
+  transition: var(--pw-transition);
+}
+.pw-metric:hover {
+  border-color: rgba(59,130,246,0.3);
+  box-shadow: var(--pw-shadow-glow);
+  transform: translateY(-1px);
+}
+/* Every tile reserves the same value band, so numeric, text and icon values all
+   sit on one baseline and the labels line up across the row. */
+.pw-metric__value {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  max-width: 100%;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--pw-text) !important;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+/* Text-valued tile (e.g. Best Role): same band, smaller type, max two lines. */
+.pw-metric__value--text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+/* Icon-valued tile (e.g. session trend). */
+.pw-metric__value--icon {
+  font-size: 1.55rem;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.pw-metric__label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pw-text-dim) !important;
+}
+.pw-metric__delta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+}
+.pw-metric__delta--up   { background: rgba(34,197,94,0.15);  color: var(--pw-green); }
+.pw-metric__delta--down { background: rgba(239,68,68,0.15);  color: var(--pw-red); }
+
+/* ===========================================================================
+   8. BADGES
+   =========================================================================== */
+.pw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.65rem;
+  border-radius: 100px;
+  border: 1px solid transparent;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.pw-badge-blue   { background: rgba(59,130,246,0.15);  color: #93C5FD; border-color: rgba(59,130,246,0.3); }
+.pw-badge-green  { background: rgba(34,197,94,0.15);   color: #86EFAC; border-color: rgba(34,197,94,0.3); }
+.pw-badge-amber  { background: rgba(245,158,11,0.15);  color: #FCD34D; border-color: rgba(245,158,11,0.3); }
+.pw-badge-red    { background: rgba(239,68,68,0.15);   color: #FCA5A5; border-color: rgba(239,68,68,0.3); }
+.pw-badge-gray   { background: rgba(100,116,139,0.15); color: #94A3B8; border-color: rgba(100,116,139,0.3); }
+
+/* ===========================================================================
+   9. SCORECARD TABLE
+   =========================================================================== */
+.pw-scorecard {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  border-radius: var(--pw-radius);
+  overflow: hidden;
+}
+.pw-scorecard thead {
+  background: var(--pw-surface-2);
+}
+.pw-scorecard th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pw-text-muted) !important;
+  border-bottom: 1px solid var(--pw-border);
+  white-space: nowrap;
+}
+.pw-scorecard td {
+  padding: 0.7rem 1rem;
+  color: var(--pw-text) !important;
+  border-bottom: 1px solid var(--pw-border);
+  vertical-align: middle;
+}
+.pw-scorecard tbody tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.pw-scorecard tbody tr:hover td { background: rgba(59,130,246,0.06); }
+.pw-scorecard__score--high { color: var(--pw-green); font-weight: 700; }
+.pw-scorecard__score--mid  { color: var(--pw-amber); font-weight: 700; }
+.pw-scorecard__score--low  { color: var(--pw-red);   font-weight: 700; }
+
+/* ===========================================================================
+   10. DISCLAIMER STRIP
+   =========================================================================== */
+.pw-disclaimer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  background: rgba(245,158,11,0.08);
+  border: 1px solid rgba(245,158,11,0.25);
+  border-radius: var(--pw-radius);
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+}
+.pw-disclaimer__icon { font-size: 0.875rem; flex-shrink: 0; margin-top: 0.1rem; }
+.pw-disclaimer__text { font-size: 0.75rem; color: #FCD34D !important; line-height: 1.5; }
+
+/* ===========================================================================
+   11. CITATIONS
+   =========================================================================== */
+.pw-citation {
+  font-size: 0.72rem;
+  color: var(--pw-text-dim) !important;
+  background: var(--pw-surface-2);
+  border-left: 2px solid var(--pw-blue);
+  padding: 0.3rem 0.6rem;
+  border-radius: 0 4px 4px 0;
+  display: inline-block;
+  margin: 0.1rem 0.2rem;
+}
+.pw-citation-list { list-style: none; padding: 0; margin: 0; }
+.pw-citation-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--pw-border);
+  font-size: 0.8rem;
+  color: var(--pw-text-muted) !important;
+}
+.pw-citation-list li:last-child { border-bottom: none; }
+
+/* ===========================================================================
+   12. BUTTONS
+   =========================================================================== */
+[data-testid="stButton"] > button,
+.stButton > button,
+[data-testid="stFormSubmitButton"] > button,
+.stFormSubmitButton > button,
+.stFormButton > button {
+  background: var(--pw-blue) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: var(--pw-radius) !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 0.6rem 1.25rem !important;
+  transition: var(--pw-transition) !important;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+[data-testid="stButton"] > button:hover,
+.stButton > button:hover,
+[data-testid="stFormSubmitButton"] > button:hover {
+  background: var(--pw-blue-hover) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 16px rgba(59,130,246,0.35) !important;
+  transform: translateY(-1px);
+}
+[data-testid="stButton"] > button:active,
+.stButton > button:active,
+[data-testid="stFormSubmitButton"] > button:active {
+  transform: translateY(0);
+  box-shadow: none !important;
+}
+
+/* Streamlit renders a button's label as a <p> inside the <button>, so the global
+   `p, li { color: #94A3B8 }` rule overrode the button's own white text and left
+   every blue button with a barely visible grey label. Let button labels inherit
+   the button colour instead. Covers st.button and st.form_submit_button. */
+button p,
+button div,
+button span {
+  color: inherit !important;
+  margin: 0 !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: 1.35 !important;
+}
+
+/* Only truly disabled buttons fade — the sidebar active pill overrides this. */
+[data-testid="stButton"] > button:disabled,
+[data-testid="stFormSubmitButton"] > button:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+.pw-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent !important;
+  color: var(--pw-blue) !important;
+  border: 1px solid rgba(59,130,246,0.4) !important;
+  border-radius: var(--pw-radius) !important;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+  transition: var(--pw-transition);
+}
+.pw-btn-secondary:hover {
+  background: var(--pw-blue-glow) !important;
+  border-color: var(--pw-blue) !important;
+}
+
+/* ===========================================================================
+   13. SIDEBAR
+   Single source of truth for the sidebar: app.py injects no sidebar CSS.
+   Layout order below — shell padding, gutter, nav rows, headings, brand,
+   badge, mode pill, profile strip, footer disclaimer.
+   =========================================================================== */
+[data-testid="stSidebar"] {
+  background: var(--pw-surface) !important;
+  border-right: 1px solid var(--pw-border) !important;
+}
+
+/* Streamlit's own sidebar padding is zeroed — the column below owns the gutter,
+   so the brand, pill, nav rows and footer all share one inset. */
+[data-testid="stSidebar"] > div:first-child,
+[data-testid="stSidebar"] .block-container {
+  padding: 0 !important;
+}
+
+/* One gutter for every sidebar block. Streamlit's default ~1rem gap between
+   widgets is what pushed the nav rows apart, so it is collapsed here. */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+  gap: 0 !important;
+  padding: 0 0.5rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stElementContainer"] {
+  margin-bottom: 0 !important;
+}
+
+/* --- nav rows -------------------------------------------------------------
+   Every item is an st.button restyled as a list row. The current page is the
+   same button, disabled and painted as the active pill, so all rows keep an
+   identical height, padding and label baseline. */
+[data-testid="stSidebar"] [data-testid="stButton"] > button {
+  background: transparent !important;
+  color: var(--pw-text-muted) !important;
+  border: none !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  padding: 0.45rem 0.75rem !important;
+  margin: 1px 0 !important;
+  min-height: 2.25rem !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.55rem !important;
+  text-align: left !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] > button:hover {
+  background: rgba(59, 130, 246, 0.09) !important;
+  color: var(--pw-text) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] > button:disabled {
+  background: rgba(59, 130, 246, 0.15) !important;
+  color: #93C5FD !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+  border: none !important;
+  box-shadow: inset 3px 0 0 0 var(--pw-blue) !important;
+  cursor: default !important;
+  transform: none !important;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] > button:disabled:hover {
+  background: rgba(59, 130, 246, 0.15) !important;
+  color: #93C5FD !important;
+  box-shadow: inset 3px 0 0 0 var(--pw-blue) !important;
+}
+
+/* --- nav section headings --- */
+.pw-nav-section {
+  display: block;
+  padding: 1.15rem 0.75rem 0.35rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7C8AA0;
+}
+
+/* --- header: brand, provider badge, mode pill -----------------------------
+   These parts live in ONE HTML block (one Streamlit container). Separate
+   st.markdown calls each reserve their own box height, and the reserved box
+   came out shorter than the content, so borders landed inside the next block.
+   Inside a single block the flex column lays them out without overlap. */
+.pw-sidebar-head {
+  display: flex;
+  flex-direction: column;
+  /* No border-bottom here: Streamlit reserves exactly 1rem less than a nested
+     block's real height, so a bottom border lands inside the next row. The
+     badge's top border is the divider, and the bottom padding keeps the pill
+     clear of the first nav row. */
+  padding: 1.15rem 0.75rem 1.5rem;
+}
+.pw-sidebar-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+}
+.pw-sidebar-logo-icon {
+  font-size: 1.85rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 7px rgba(59, 130, 246, 0.55));
+}
+.pw-sidebar-logo-text {
+  font-size: 1.22rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--pw-text) !important;
+  letter-spacing: -0.02em;
+}
+.pw-sidebar-logo-sub {
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: #64748B !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.pw-ibm-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--pw-border);
+  font-size: 0.68rem;
+  color: #64748B;
+}
+.pw-ibm-badge span { font-weight: 600; color: var(--pw-blue); }
+.pw-mode-pill {
+  display: block;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* --- footer: profile strip + disclaimer ----------------------------------
+   One HTML block for the same reason as the header. */
+.pw-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--pw-border);
+}
+.pw-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 0.75rem;
+}
+.pw-sidebar-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6 0%, #7C3AED 100%);
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.pw-sidebar-profile-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #E2E8F0 !important;
+  margin: 0;
+}
+.pw-sidebar-profile-role {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--pw-text-dim) !important;
+  margin: 0.1rem 0 0;
+}
+.pw-sidebar-disclaimer {
+  padding: 0 0.75rem 1rem;
+}
+.pw-sidebar-disclaimer__text {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--pw-text-muted) !important;
+}
+
+/* ===========================================================================
+   14. FORM INPUTS
+   =========================================================================== */
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea,
+[data-testid="stSelectbox"] > div > div {
+  background: var(--pw-surface-2) !important;
+  border: 1px solid var(--pw-border-muted) !important;
+  border-radius: 8px !important;
+  color: var(--pw-text) !important;
+  font-size: 0.875rem !important;
+  transition: var(--pw-transition);
+}
+[data-testid="stTextInput"] input:focus,
+[data-testid="stTextArea"] textarea:focus {
+  border-color: var(--pw-blue) !important;
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.2) !important;
+  outline: none !important;
+}
+
+[data-testid="stFileUploader"] {
+  background: var(--pw-surface-2) !important;
+  border: 1px dashed var(--pw-border-muted) !important;
+  border-radius: var(--pw-radius) !important;
+  padding: 1.5rem !important;
+  transition: var(--pw-transition);
+}
+[data-testid="stFileUploader"]:hover {
+  border-color: var(--pw-blue) !important;
+}
+
+/* Progress bar */
+[data-testid="stProgressBar"] > div {
+  background: var(--pw-surface-2) !important;
+  border-radius: 100px !important;
+}
+[data-testid="stProgressBar"] > div > div {
+  background: linear-gradient(90deg, var(--pw-blue) 0%, var(--pw-blue-hover) 100%) !important;
+  border-radius: 100px !important;
+}
+
+/* Tabs */
+[data-testid="stTabs"] [data-testid="stTab"] {
+  background: transparent !important;
+  color: var(--pw-text-muted) !important;
+  border-bottom: 2px solid transparent !important;
+  font-weight: 500;
+}
+[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] {
+  color: var(--pw-blue) !important;
+  border-bottom-color: var(--pw-blue) !important;
+  font-weight: 700;
+}
+
+/* Expanders */
+[data-testid="stExpander"] {
+  background: var(--pw-surface) !important;
+  border: 1px solid var(--pw-border) !important;
+  border-radius: var(--pw-radius) !important;
+}
+
+/* ===========================================================================
+   15. SCORE GAUGE
+   =========================================================================== */
+.pw-score-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1.25rem;
+}
+.pw-score-gauge__circle {
+  position: relative;
+  width: 110px;
+  height: 110px;
+}
+.pw-score-gauge__bg   { fill: none; stroke: var(--pw-surface-2); stroke-width: 10; }
+.pw-score-gauge__fill { fill: none; stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.6s ease; }
+.pw-score-gauge__label {
+  font-size: 1.75rem;
+  font-weight: 800;
+  fill: var(--pw-text);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.pw-score-gauge__sub {
+  font-size: 0.75rem;
+  color: var(--pw-text-muted) !important;
+  text-align: center;
+}
+
+/* ===========================================================================
+   16. ALERT STRIPS
+   =========================================================================== */
+.pw-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--pw-radius);
+  font-size: 0.875rem;
+  margin: 0.75rem 0;
+  border: 1px solid;
+  line-height: 1.55;
+}
+.pw-alert--info    { background: rgba(59,130,246,0.08);   border-color: rgba(59,130,246,0.25);  color: #93C5FD !important; }
+.pw-alert--success { background: rgba(34,197,94,0.08);    border-color: rgba(34,197,94,0.25);   color: #86EFAC !important; }
+.pw-alert--warning { background: rgba(245,158,11,0.08);   border-color: rgba(245,158,11,0.25);  color: #FCD34D !important; }
+.pw-alert--danger  { background: rgba(239,68,68,0.08);    border-color: rgba(239,68,68,0.25);   color: #FCA5A5 !important; }
+
+/* ===========================================================================
+   17. TASK CARDS (Roadmap)
+   =========================================================================== */
+.pw-task-card {
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-left: 3px solid var(--pw-border);
+  border-radius: var(--pw-radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.65rem;
+  transition: var(--pw-transition);
+}
+.pw-task-card:hover { border-color: var(--pw-border-muted); box-shadow: var(--pw-shadow); }
+.pw-task-card--high   { border-left-color: var(--pw-red)  !important; }
+.pw-task-card--medium { border-left-color: var(--pw-amber)!important; }
+.pw-task-card--low    { border-left-color: var(--pw-green)!important; }
+.pw-task-card--done   { opacity: 0.5; }
+
+.pw-task-card__title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pw-text) !important;
+  margin: 0 0 0.3rem;
+}
+.pw-task-card__meta {
+  font-size: 0.75rem;
+  color: var(--pw-text-dim) !important;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+/* ===========================================================================
+   18. SKILL CLUSTERS
+   =========================================================================== */
+.pw-skill-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+/* ===========================================================================
+   19. DIVIDER
+   =========================================================================== */
+.pw-divider {
+  border: none;
+  border-top: 1px solid var(--pw-border);
+  margin: 1.5rem 0;
+}
+
+/* ===========================================================================
+   20. GROUNDING BADGE (RAG citations)
+   =========================================================================== */
+.pw-grounded {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #86EFAC;
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.25);
+  padding: 0.15rem 0.55rem;
+  border-radius: 100px;
+  margin-left: 0.5rem;
+}
+.pw-ungrounded {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #FCD34D;
+  background: rgba(245,158,11,0.1);
+  border: 1px solid rgba(245,158,11,0.25);
+  padding: 0.15rem 0.55rem;
+  border-radius: 100px;
+  margin-left: 0.5rem;
+}
+
+/* ===========================================================================
+   21. ADAPTIVE FOLLOW-UPS
+   =========================================================================== */
+.pw-followup {
+  background: rgba(245,158,11,0.07);
+  border-left: 3px solid #F59E0B;
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.65rem 0.9rem;
+  margin: 0.55rem 0 0.2rem;
+}
+.pw-followup__label {
+  margin: 0 0 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #FCD34D;
+}
+.pw-followup__hint {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--pw-text-muted);
+}
+.pw-followup__q {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--pw-text);
+}
+
+/* ===========================================================================
+   22. LIVE VOICE MODE + DELIVERY METRICS
+   =========================================================================== */
+.pw-live-pill {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: #BAE6FD;
+  background: rgba(56,189,248,0.1);
+  border: 1px solid rgba(56,189,248,0.28);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  margin: 0.35rem 0 0.7rem;
+  line-height: 1.45;
+}
+[data-testid="stAudioInput"] {
+  width: 100%;
+}
+.pw-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.85rem;
+  margin: 0.2rem 0 0.45rem;
+  border: 1px solid var(--pw-border);
+  border-radius: 0.55rem;
+  background: rgba(15,23,42,0.55);
+  font-size: 0.78rem;
+  color: var(--pw-text-muted);
+}
+.pw-delivery__item strong {
+  color: var(--pw-text);
+  font-size: 0.95rem;
+}
+.pw-delivery__band {
+  margin-left: auto;
+  font-weight: 700;
+  color: #86EFAC;
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.25);
+  border-radius: 100px;
+  padding: 0.1rem 0.6rem;
+}
+.pw-delivery__band--warn {
+  color: #FCD34D;
+  background: rgba(245,158,11,0.1);
+  border-color: rgba(245,158,11,0.28);
+}
+
+/* ===========================================================================
+   23. FLOATING ASSISTANT BUTTON
+   =========================================================================== */
+.pw-fab {
+  position: fixed;
+  right: 1.6rem;
+  bottom: 1.6rem;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0F62FE 0%, #6366F1 100%);
+  border: 1px solid rgba(148,163,184,0.35);
+  box-shadow: 0 8px 24px rgba(15,98,254,0.45);
+  text-decoration: none !important;
+  z-index: 999990;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.pw-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 10px 30px rgba(15,98,254,0.6);
+}

@@ -1,0 +1,24 @@
+[theme]
+primaryColor              = "#3B82F6"
+backgroundColor           = "#0B0F19"
+secondaryBackgroundColor  = "#111827"
+textColor                 = "#F1F5F9"
+font                      = "sans serif"
+
+[server]
+headless           = true
+enableCORS         = false
+enableXsrfProtection = true
+# Disable the file watcher. This project lives inside a OneDrive folder, where
+# the poll watcher's repeated tree scans slow down every rerun. Trade-off: after
+# editing a file, click "Rerun" (or press R) to reload.
+# (Also sidesteps the harmless RuntimeError watchdog raises when it introspects
+#  torch.classes.__path__.)
+fileWatcherType    = "none"
+
+[browser]
+gatherUsageStats   = false
+
+[client]
+toolbarMode           = "minimal"
+showSidebarNavigation = false
