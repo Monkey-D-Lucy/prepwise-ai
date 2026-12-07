@@ -1,6 +1,6 @@
 # PrepWise AI — IBM Watsonx-Powered Interview Coach
 
-🔗 **Live Demo:** 
+🔗 **Live Demo:** https://prepwise-ai-01.streamlit.app/
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)](https://python.org)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.45-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
