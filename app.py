@@ -159,7 +159,11 @@ if st.session_state.current_user_id is None:
 # ---------------------------------------------------------------------------
 if st.query_params.get("page") == "ask":
     st.session_state["current_page"] = "🤖 Ask PrepWise"
+    # Only remove the 'page' param, preserve email for session restore
+    params = dict(st.query_params)
+    params.pop("page", None)
     st.query_params.clear()
+    st.query_params.update(params)
 
 
 # ---------------------------------------------------------------------------
