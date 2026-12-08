@@ -1093,6 +1093,13 @@ def show_mock_interview():
         items = fups.get("items") or []
         awaiting_followups = bool(items) and not fups.get("done")
 
+        # Already finished this question (e.g. the last question whose follow-ups
+        # are complete) but still on step 1: finish the session instead of
+        # re-showing the answer box, which would let the user re-submit and loop.
+        if fups.get("done") and is_last:
+            _evaluate_all()
+            return
+
         # Show typed answer box if user chose to type (persisted via session state)
         show_typed = st.session_state.get(f"show_typed_{idx}", False)
 
