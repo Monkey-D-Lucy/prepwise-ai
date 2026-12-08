@@ -518,6 +518,10 @@ def show_profile_setup():
                     '<div class="pw-alert pw-alert--success">✅ Profile saved successfully!</div>',
                     unsafe_allow_html=True,
                 )
+                # Re-run so the sidebar profile strip picks up the new
+                # current_user_id / current_profile immediately instead of
+                # still showing "Guest" until the next interaction.
+                st.rerun()
             except Exception as exc:
                 st.error(f"Failed to save profile: {exc}")
 
