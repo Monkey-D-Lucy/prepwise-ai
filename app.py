@@ -110,6 +110,7 @@ for _key, _val in _SESSION_DEFAULTS.items():
 # ---------------------------------------------------------------------------
 # Load latest user profile on startup (persist across reloads)
 # ---------------------------------------------------------------------------
+# Force redeploy marker: 2026-12-08
 if st.session_state.current_user_id is None:
     _latest = database.get_latest_user_with_profile()
     if _latest:
