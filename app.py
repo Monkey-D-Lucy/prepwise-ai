@@ -1152,6 +1152,9 @@ def show_mock_interview():
                             if _text.strip():
                                 # Store transcribed text in the text area
                                 st.session_state[f"fup_ans_{idx}_{j}"] = _text.strip()
+                                st.session_state[f"fup_delivery_{idx}_{j}"] = _delivery.analyze(
+                                    _text.strip(), audio_bytes=_audio_bytes
+                                )
                                 st.toast(f"✅ Follow-up {j + 1} transcribed", icon="✅")
                                 st.rerun()
                             else:
@@ -1170,6 +1173,18 @@ def show_mock_interview():
                 for j in range(len(items))
             )
             if _all_answered:
+                # Persist transcribed/typed follow-up answers (and any live-mode
+                # delivery profiles) before advancing, so evaluation can read them.
+                followup_answers: list[str] = []
+                followup_deliveries: list[dict | None] = []
+                for j in range(len(items)):
+                    raw = st.session_state.get(f"fup_ans_{idx}_{j}", "").strip()
+                    followup_answers.append(
+                        guardrails.sanitize_input(raw)[0] if raw else ""
+                    )
+                    followup_deliveries.append(st.session_state.get(f"fup_delivery_{idx}_{j}"))
+                fups["answers"] = followup_answers
+                fups["deliveries"] = followup_deliveries
                 # Small delay to let toast show, then advance
                 _advance_question(idx)
                 return
