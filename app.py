@@ -510,6 +510,10 @@ def show_profile_setup():
                     **profile,
                 }
 
+                # Persist email in query params so a reload restores the profile
+                # without visiting Login again (the top-of-file restore block reads it)
+                st.query_params["email"] = email_clean
+
                 st.markdown(
                     '<div class="pw-alert pw-alert--success">✅ Profile saved successfully!</div>',
                     unsafe_allow_html=True,
