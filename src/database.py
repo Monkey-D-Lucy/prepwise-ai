@@ -392,3 +392,37 @@ def update_roadmap_task_status(task_id: int, status: str) -> dict | None:
         return _row_to_dict(row)
     finally:
         conn.close()
+
+
+def get_latest_user_with_profile() -> dict | None:
+    """
+    Return the most recently created user with their profile merged in,
+    or None if no users exist.
+    """
+    conn = _connect()
+    try:
+        row = conn.execute(
+            """
+            SELECT u.*, p.resume_text, p.target_role, p.experience_years,
+                   p.skills_json, p.updated_at as profile_updated_at
+            FROM users u
+            LEFT JOIN profiles p ON p.user_id = u.id
+            ORDER BY u.created_at DESC
+            LIMIT 1
+            """
+        ).fetchone()
+        if row is None:
+            return None
+        data = _row_to_dict(row)
+        # Parse skills JSON
+        skills = data.pop("skills_json", None)
+        if skills:
+            try:
+                data["skills"] = json.loads(skills)
+            except Exception:
+                data["skills"] = []
+        else:
+            data["skills"] = []
+        return data
+    finally:
+        conn.close()

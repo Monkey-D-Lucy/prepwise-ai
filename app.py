@@ -34,6 +34,7 @@ st.set_page_config(
 # Standard-library imports (safe before Streamlit widgets)
 # ---------------------------------------------------------------------------
 import json
+import hashlib
 
 # ---------------------------------------------------------------------------
 # CSS Injection — load assets/style.css
@@ -105,6 +106,22 @@ _SESSION_DEFAULTS: dict = {
 for _key, _val in _SESSION_DEFAULTS.items():
     if _key not in st.session_state:
         st.session_state[_key] = _val
+
+# ---------------------------------------------------------------------------
+# Load latest user profile on startup (persist across reloads)
+# ---------------------------------------------------------------------------
+if st.session_state.current_user_id is None:
+    _latest = database.get_latest_user_with_profile()
+    if _latest:
+        st.session_state.current_user_id = _latest["id"]
+        st.session_state.current_profile = {
+            "name": _latest["name"],
+            "email": _latest["email"],
+            "target_role": _latest.get("target_role"),
+            "experience_years": _latest.get("experience_years", 0),
+            "resume_text": _latest.get("resume_text", ""),
+            "skills": _latest.get("skills", []),
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -1017,23 +1034,26 @@ def show_mock_interview():
             if live_mode and not show_typed:
                 st.markdown(
                     '<div class="pw-live-pill">🎙️ <strong>Live mode</strong> — the question was read aloud. '
-                    f"Record your answer, then transcribe.<br>"
+                    f"Record your answer; it will be transcribed when you stop recording.<br>"
                     f"<span style=\"opacity:0.75;\">Transcription: {_speech.engine_status()}</span></div>",
                     unsafe_allow_html=True,
                 )
                 recording = st.audio_input("Record your answer", key=f"audio_{idx}")
-                col_transcribe, col_type = st.columns([1, 1])
-                if col_transcribe.button("🎧 Transcribe", key=f"transcribe_{idx}", use_container_width=True):
-                    if recording is None:
-                        st.warning('Record an answer first, or click "Type instead".')
-                    else:
-                        with st.spinner("Transcribing…"):
-                            _text, _note = _speech.transcribe(recording.getvalue())
-                        if not _text.strip():
-                            st.error(f'Could not transcribe ({_note}). Try again or click "Type instead".')
+                if recording is not None:
+                    _audio_bytes = recording.getvalue()
+                    _recording_id = hashlib.sha256(_audio_bytes).hexdigest()
+                    _attempt_key = f"_transcribed_recording_{idx}"
+                    if st.session_state.get(_attempt_key) != _recording_id:
+                        # Streamlit reruns after the recording completes. Process each
+                        # clip once so unrelated reruns do not resubmit the answer.
+                        st.session_state[_attempt_key] = _recording_id
+                        with st.spinner("Transcribing your recording…"):
+                            _text, _note = _speech.transcribe(_audio_bytes)
+                        if _text.strip():
+                            _commit_answer(idx, _text, _audio_bytes)
                         else:
-                            _commit_answer(idx, _text, recording.getvalue())
-                if col_type.button("⌨️ Type instead", key=f"type_instead_{idx}", use_container_width=True):
+                            st.error(f"Could not transcribe ({_note}). Record again or type your answer instead.")
+                if st.button("⌨️ Type instead", key=f"type_instead_{idx}", use_container_width=True):
                     st.session_state[f"show_typed_{idx}"] = True
                     st.rerun()
             else:
