@@ -42,6 +42,17 @@
 #MainMenu                              { visibility: hidden !important; }
 footer                                 { visibility: hidden !important; }
 header                                 { visibility: hidden !important; }
+
+/* Streamlit renders the "expand sidebar" control INSIDE <header>, so the
+   blanket header rule above would leave a collapsed sidebar with no way back.
+   Re-show that one button (visibility is inherited, a child can override it). */
+header [data-testid="stExpandSidebarButton"] { visibility: visible !important; }
+
+/* The collapse chevron lives in the sidebar header and Streamlit hides it on
+   wide screens. Keep it visible so the sidebar can always be closed *and*
+   reopened. */
+[data-testid="stSidebarCollapseButton"] { visibility: visible !important; }
+
 [data-testid="stDecoration"]           { display: none !important; }
 
 /* ===========================================================================
