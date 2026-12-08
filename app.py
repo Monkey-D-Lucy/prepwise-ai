@@ -1130,9 +1130,6 @@ def show_mock_interview():
                 "</div>",
                 unsafe_allow_html=True,
             )
-            # Track which follow-ups have been auto-transcribed
-            _fup_transcribed = st.session_state.get(f"_fup_transcribed_{idx}", set())
-            
             for j, fq in enumerate(items):
                 st.markdown(
                     f'<div class="pw-followup"><p class="pw-followup__q">{j + 1}. {fq}</p></div>',
@@ -1151,8 +1148,6 @@ def show_mock_interview():
                             if _text.strip():
                                 # Store transcribed text in the text area
                                 st.session_state[f"fup_ans_{idx}_{j}"] = _text.strip()
-                                _fup_transcribed.add(j)
-                                st.session_state[f"_fup_transcribed_{idx}"] = _fup_transcribed
                                 st.toast(f"✅ Follow-up {j + 1} transcribed", icon="✅")
                                 st.rerun()
                             else:
