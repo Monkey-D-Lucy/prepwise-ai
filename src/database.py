@@ -161,6 +161,20 @@ def upsert_user(name: str, email: str) -> dict:
         conn.close()
 
 
+def get_user_by_email(email: str) -> dict | None:
+    """
+    Return the user row for *email*, or None if not found.
+    """
+    conn = _connect()
+    try:
+        row = conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email.strip().lower(),)
+        ).fetchone()
+        return _row_to_dict(row)
+    finally:
+        conn.close()
+
+
 def get_or_create_profile(user_id: int) -> dict:
     """
     Return the profile for *user_id*, creating an empty one if none exists.

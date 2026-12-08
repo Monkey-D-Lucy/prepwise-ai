@@ -108,21 +108,50 @@ for _key, _val in _SESSION_DEFAULTS.items():
         st.session_state[_key] = _val
 
 # ---------------------------------------------------------------------------
-# Load latest user profile on startup (persist across reloads)
+# Login / Session restore
 # ---------------------------------------------------------------------------
 # Force redeploy marker: 2026-12-08
 if st.session_state.current_user_id is None:
-    _latest = database.get_latest_user_with_profile()
-    if _latest:
-        st.session_state.current_user_id = _latest["id"]
-        st.session_state.current_profile = {
-            "name": _latest["name"],
-            "email": _latest["email"],
-            "target_role": _latest.get("target_role"),
-            "experience_years": _latest.get("experience_years", 0),
-            "resume_text": _latest.get("resume_text", ""),
-            "skills": _latest.get("skills", []),
-        }
+    # Try to restore from query param (email) for convenience
+    _email_param = st.query_params.get("email")
+    if _email_param:
+        _user = database.get_user_by_email(_email_param)
+        if _user:
+            _profile = database.get_latest_user_with_profile()
+            # Find the specific user's profile
+            conn = database._connect()
+            try:
+                row = conn.execute(
+                    """
+                    SELECT u.*, p.resume_text, p.target_role, p.experience_years,
+                           p.skills_json, p.updated_at as profile_updated_at
+                    FROM users u
+                    LEFT JOIN profiles p ON p.user_id = u.id
+                    WHERE u.id = ?
+                    """,
+                    (_user["id"],),
+                ).fetchone()
+                if row:
+                    data = database._row_to_dict(row)
+                    skills = data.pop("skills_json", None)
+                    if skills:
+                        try:
+                            data["skills"] = json.loads(skills)
+                        except Exception:
+                            data["skills"] = []
+                    else:
+                        data["skills"] = []
+                    st.session_state.current_user_id = _user["id"]
+                    st.session_state.current_profile = {
+                        "name": data["name"],
+                        "email": data["email"],
+                        "target_role": data.get("target_role"),
+                        "experience_years": data.get("experience_years", 0),
+                        "resume_text": data.get("resume_text", ""),
+                        "skills": data.get("skills", []),
+                    }
+            finally:
+                conn.close()
 
 
 # ---------------------------------------------------------------------------
@@ -170,6 +199,7 @@ _NAV_ITEMS = [
     ("🔐 Governance & Audit",  "🔐", "Governance & Audit",   "insights"),
     ("🤖 Ask PrepWise",        "🤖", "Ask PrepWise",         "assistant"),
 ]
+_PUBLIC_PAGES = {"👤 Profile Setup", "🔐 Login"}
 _PAGES = [item[0] for item in _NAV_ITEMS]
 
 
@@ -215,7 +245,13 @@ with st.sidebar:
     # ── Nav items ──────────────────────────────────────────────────────
     _current = st.session_state["current_page"]
     _last_section = None
-    for _page_key, _icon, _label, _section in _NAV_ITEMS:
+    
+    # Build dynamic nav items based on auth state
+    _nav_items = list(_NAV_ITEMS)
+    if st.session_state.current_user_id is None:
+        _nav_items.append(("🔐 Login", "🔐", "Login", "main"))
+    
+    for _page_key, _icon, _label, _section in _nav_items:
         # Emit section heading when section changes
         if _section != _last_section and _SECTION_LABELS[_section]:
             st.markdown(
@@ -239,12 +275,29 @@ with st.sidebar:
             args=(_page_key,),
         )
 
-    # ── Footer: profile strip + disclaimer ───────────────────────────
+    # ── Footer: profile strip + disclaimer + logout ────────────────────
     _profile = st.session_state.get("current_profile", {})
     _uname = _profile.get("name", "Guest") if _profile else "Guest"
     _urole = _profile.get("target_role", "No role set") if _profile else "No role set"
     _avatar_letter = (_uname[0].upper()) if _uname and _uname != "Guest" else "G"
     _disc_short = _DISC[:120] + "…"
+    
+    if st.session_state.current_user_id is not None:
+        if st.button("🚪 Logout", key="sidebar_logout", use_container_width=True):
+            # Clear session state
+            for key in ["current_user_id", "current_profile", "active_session",
+                        "questions", "answers", "evaluations", "interview_step",
+                        "current_q_index", "interview_mode", "interview_messages",
+                        "followups", "delivery_profiles", "assistant_messages"]:
+                if key in st.session_state:
+                    del st.session_state[key]
+            # Re-initialize defaults
+            for _key, _val in _SESSION_DEFAULTS.items():
+                st.session_state[_key] = _val
+            # Clear email query param
+            st.query_params.clear()
+            st.rerun()
+    
     st.markdown(f"""
     <div class="pw-sidebar-foot">
         <div class="pw-sidebar-profile">
@@ -1740,6 +1793,11 @@ if st.session_state.get("current_page") != "🤖 Ask PrepWise":
 # Router — driven by st.session_state["current_page"]
 # ===========================================================================
 
+# Require login for all pages except Profile Setup (create account) and Login
+_public_pages = {"👤 Profile Setup", "🔐 Login"}
+if st.session_state.current_user_id is None and st.session_state.current_page not in _public_pages:
+    st.session_state["current_page"] = "🔐 Login"
+
 match st.session_state["current_page"]:
     case "🏠 Home":
         show_home()
@@ -1763,5 +1821,74 @@ match st.session_state["current_page"]:
         show_governance_audit()
     case "🤖 Ask PrepWise":
         show_assistant()
+    case "🔐 Login":
+        show_login()
     case _:
         st.error(f"Unknown page: {st.session_state['current_page']}")
+
+
+# ---------------------------------------------------------------------------
+# Login Page
+# ---------------------------------------------------------------------------
+def show_login():
+    st.title("🔐 Sign In to PrepWise AI")
+    st.markdown("Enter your email to access your profile and interview history.")
+
+    with st.form("login_form"):
+        email = st.text_input("Email Address", placeholder="you@example.com")
+        submitted = st.form_submit_button("🔑 Sign In", use_container_width=True)
+
+    if submitted:
+        email_clean = email.strip().lower()
+        if not email_clean or "@" not in email_clean:
+            st.error("Please enter a valid email address.")
+            return
+
+        user = database.get_user_by_email(email_clean)
+        if user is None:
+            st.error("No account found with that email. Please check or create a profile first.")
+            return
+
+        # Load user's profile
+        conn = database._connect()
+        try:
+            row = conn.execute(
+                """
+                SELECT u.*, p.resume_text, p.target_role, p.experience_years,
+                       p.skills_json, p.updated_at as profile_updated_at
+                FROM users u
+                LEFT JOIN profiles p ON p.user_id = u.id
+                WHERE u.id = ?
+                """,
+                (user["id"],),
+            ).fetchone()
+            if row:
+                data = database._row_to_dict(row)
+                skills = data.pop("skills_json", None)
+                if skills:
+                    try:
+                        data["skills"] = json.loads(skills)
+                    except Exception:
+                        data["skills"] = []
+                else:
+                    data["skills"] = []
+                st.session_state.current_user_id = user["id"]
+                st.session_state.current_profile = {
+                    "name": data["name"],
+                    "email": data["email"],
+                    "target_role": data.get("target_role"),
+                    "experience_years": data.get("experience_years", 0),
+                    "resume_text": data.get("resume_text", ""),
+                    "skills": data.get("skills", []),
+                }
+                # Set email in query param for easy return
+                st.query_params["email"] = email_clean
+                st.rerun()
+        finally:
+            conn.close()
+
+    st.markdown("--- ")
+    st.markdown("Don't have an account? Go to **Profile Setup** to create one.")
+    if st.button("👤 Create Profile →", use_container_width=True):
+        st.session_state["current_page"] = "👤 Profile Setup"
+        st.rerun()
