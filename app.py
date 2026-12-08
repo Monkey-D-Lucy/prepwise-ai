@@ -1105,6 +1105,7 @@ def show_mock_interview():
                             _text, _note = _speech.transcribe(_audio_bytes)
                         if _text.strip():
                             _commit_answer(idx, _text, _audio_bytes)
+                            st.toast("✅ Answer submitted", icon="✅")
                         else:
                             st.error(f"Could not transcribe ({_note}). Record again or type your answer instead.")
                 if st.button("⌨️ Type instead", key=f"type_instead_{idx}", use_container_width=True):
@@ -1121,13 +1122,33 @@ def show_mock_interview():
                 "</div>",
                 unsafe_allow_html=True,
             )
+            # Track which follow-ups have been auto-transcribed
+            _fup_transcribed = st.session_state.get(f"_fup_transcribed_{idx}", set())
+            
             for j, fq in enumerate(items):
                 st.markdown(
                     f'<div class="pw-followup"><p class="pw-followup__q">{j + 1}. {fq}</p></div>',
                     unsafe_allow_html=True,
                 )
                 if live_mode:
-                    st.audio_input(f"Answer follow-up {j + 1}", key=f"fup_audio_{idx}_{j}")
+                    _rec = st.audio_input(f"Answer follow-up {j + 1}", key=f"fup_audio_{idx}_{j}")
+                    if _rec is not None:
+                        _audio_bytes = _rec.getvalue()
+                        _rec_id = hashlib.sha256(_audio_bytes).hexdigest()
+                        _attempt_key = f"_fup_transcribed_rec_{idx}_{j}"
+                        if st.session_state.get(_attempt_key) != _rec_id:
+                            st.session_state[_attempt_key] = _rec_id
+                            with st.spinner(f"Transcribing follow-up {j + 1}…"):
+                                _text, _note = _speech.transcribe(_audio_bytes)
+                            if _text.strip():
+                                # Store transcribed text in the text area
+                                st.session_state[f"fup_ans_{idx}_{j}"] = _text.strip()
+                                _fup_transcribed.add(j)
+                                st.session_state[f"_fup_transcribed_{idx}"] = _fup_transcribed
+                                st.toast(f"✅ Follow-up {j + 1} transcribed", icon="✅")
+                                st.rerun()
+                            else:
+                                st.error(f"Could not transcribe ({_note}). Record again or type your answer.")
                     st.text_area("Or type your answer", key=f"fup_ans_{idx}_{j}", height=110)
                 else:
                     st.text_area(
@@ -1135,6 +1156,16 @@ def show_mock_interview():
                         key=f"fup_ans_{idx}_{j}",
                         height=110,
                     )
+
+            # Auto-advance if all follow-ups have answers (transcribed or typed)
+            _all_answered = all(
+                st.session_state.get(f"fup_ans_{idx}_{j}", "").strip()
+                for j in range(len(items))
+            )
+            if _all_answered:
+                # Small delay to let toast show, then advance
+                _advance_question(idx)
+                return
 
             if st.button("➡️ Continue", key=f"fup_go_{idx}", use_container_width=False):
                 followup_answers: list[str] = []
