@@ -18,6 +18,7 @@ from __future__ import annotations
 import io
 import logging
 import os
+import tempfile
 
 logger = logging.getLogger(__name__)
 
@@ -38,9 +39,16 @@ def _via_faster_whisper(wav_bytes: bytes) -> tuple[str, str]:
     try:
         if _whisper_model is None:
             _whisper_model = WhisperModel(_WHISPER_MODEL_SIZE, device="cpu", compute_type="int8")
-        with io.BytesIO(wav_bytes) as buf:
-            segments, _info = _whisper_model.transcribe(buf, vad_filter=True, beam_size=1)
+        # faster-whisper transcribe() needs a real file path, not a file-like
+        # object, so write the WAV bytes to a temp file first.
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            tmp.write(wav_bytes)
+            tmp_path = tmp.name
+        try:
+            segments, _info = _whisper_model.transcribe(tmp_path, vad_filter=True, beam_size=1)
             text = " ".join(seg.text.strip() for seg in segments).strip()
+        finally:
+            os.unlink(tmp_path)
         return text, "faster-whisper (local)"
     except Exception as exc:  # noqa: BLE001
         logger.warning("faster-whisper transcription failed: %s", exc)
