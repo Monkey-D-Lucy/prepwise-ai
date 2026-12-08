@@ -1789,44 +1789,6 @@ if st.session_state.get("current_page") != "🤖 Ask PrepWise":
     )
 
 
-# ===========================================================================
-# Router — driven by st.session_state["current_page"]
-# ===========================================================================
-
-# Require login for all pages except Profile Setup (create account) and Login
-_public_pages = {"👤 Profile Setup", "🔐 Login"}
-if st.session_state.current_user_id is None and st.session_state.current_page not in _public_pages:
-    st.session_state["current_page"] = "🔐 Login"
-
-match st.session_state["current_page"]:
-    case "🏠 Home":
-        show_home()
-    case "👤 Profile Setup":
-        show_profile_setup()
-    case "📄 Resume Analyzer":
-        show_resume_analyzer()
-    case "🔍 Job Role Analyzer":
-        show_job_role_analyzer()
-    case "📚 Question Bank":
-        show_question_bank()
-    case "🎤 Mock Interview":
-        show_mock_interview()
-    case "📊 Evaluation Results":
-        show_evaluation_results()
-    case "📈 Performance Dashboard":
-        show_performance_dashboard()
-    case "🗺️ Learning Roadmap":
-        show_learning_roadmap()
-    case "🔐 Governance & Audit":
-        show_governance_audit()
-    case "🤖 Ask PrepWise":
-        show_assistant()
-    case "🔐 Login":
-        show_login()
-    case _:
-        st.error(f"Unknown page: {st.session_state['current_page']}")
-
-
 # ---------------------------------------------------------------------------
 # Login Page
 # ---------------------------------------------------------------------------
@@ -1892,3 +1854,41 @@ def show_login():
     if st.button("👤 Create Profile →", use_container_width=True):
         st.session_state["current_page"] = "👤 Profile Setup"
         st.rerun()
+
+
+# ===========================================================================
+# Router — driven by st.session_state["current_page"]
+# ===========================================================================
+
+# Require login for all pages except Profile Setup (create account) and Login
+_public_pages = {"👤 Profile Setup", "🔐 Login"}
+if st.session_state.current_user_id is None and st.session_state.current_page not in _public_pages:
+    st.session_state["current_page"] = "🔐 Login"
+
+match st.session_state["current_page"]:
+    case "🏠 Home":
+        show_home()
+    case "👤 Profile Setup":
+        show_profile_setup()
+    case "📄 Resume Analyzer":
+        show_resume_analyzer()
+    case "🔍 Job Role Analyzer":
+        show_job_role_analyzer()
+    case "📚 Question Bank":
+        show_question_bank()
+    case "🎤 Mock Interview":
+        show_mock_interview()
+    case "📊 Evaluation Results":
+        show_evaluation_results()
+    case "📈 Performance Dashboard":
+        show_performance_dashboard()
+    case "🗺️ Learning Roadmap":
+        show_learning_roadmap()
+    case "🔐 Governance & Audit":
+        show_governance_audit()
+    case "🤖 Ask PrepWise":
+        show_assistant()
+    case "🔐 Login":
+        show_login()
+    case _:
+        st.error(f"Unknown page: {st.session_state['current_page']}")
